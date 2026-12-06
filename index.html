@@ -47,7 +47,7 @@ textarea:focus{border-color:var(--accent)}
 #split{height:10px;cursor:ns-resize;background:var(--bg);display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:0 0 10px}
 #split::after{content:"";width:44px;height:4px;border-radius:4px;background:#2c2e3b}
 #split:hover::after{background:var(--accent)}
-#bottom{height:300px;min-height:120px;display:grid;grid-template-columns:340px 1fr;min-height:0;background:var(--panel)}
+#bottom{height:440px;min-height:260px;display:grid;grid-template-columns:340px 1fr;min-height:0;background:var(--panel)}
 #side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
 #q{margin:12px;padding:9px 14px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:999px;font-size:13px;outline:none;font-family:inherit}
 #q:focus{border-color:var(--accent)}
@@ -100,6 +100,78 @@ textarea:focus{border-color:var(--accent)}
 #tog,#pronTog{border-radius:8px;background:#20233a;border:1px solid #4a5075;color:#ffffff;padding:7px 12px}
 #tog:hover,#pronTog:hover{background:#2c3152}
 #status{color:#c9cad6}
+
+/* ===== v21: 목록에서 숨기기 / 복원 ===== */
+.row{display:flex;align-items:center;gap:6px}
+.row .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{flex:0 0 auto;color:#7c7f93;padding:2px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.x:hover{color:#ff9b9b;background:#2a1f26}
+.x.restore{color:#8fb4ff;font-size:12px;white-space:nowrap}
+.x.restore:hover{color:#ffffff;background:#1f2a44}
+#treeTools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;color:#9a9db0;border-bottom:1px solid #23242e}
+#treeTools button.sm{padding:4px 10px;font-size:12px;border-radius:8px;background:#20233a;border:1px solid #4a5075;color:#ffffff;cursor:pointer}
+#treeTools button.sm:hover{background:#2c3152}
+
+/* v22: 위 = 파일 목록 + 가사, 아래 = 재생 + 곡 정보 */
+#top #side{border-right:1px solid #23242e}
+#bottom #nowCol{border-right:1px solid #23242e;border-bottom:0}
+
+/* ===== v23: 위 = 목록 + 가사/정보, 아래 = 재생 바만 ===== */
+#wrap{display:flex;flex-direction:column;min-height:0}
+#top{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
+#side{min-height:0;border-right:1px solid #23242e}
+#main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#lyrics{flex:1;min-height:0;overflow:auto}
+#info{flex:0 0 auto;max-height:190px;overflow:auto;border-top:1px solid #23242e;padding:12px 18px;grid-template-columns:84px 1fr;gap:6px 14px;font-size:13px}
+/* 아래 재생 바: 고정 높이, 한 줄 */
+#bottom{flex:0 0 auto;height:auto;min-height:0;display:block;border-top:1px solid #23242e;background:#12131a;padding:10px 16px}
+#nowCol{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;overflow:visible;min-width:0;width:100%;flex-wrap:nowrap}
+#cover{width:52px;height:52px;max-width:52px;flex:0 0 52px;border-radius:8px;box-shadow:none}
+#nowCol > div:not(#controls){flex:0 1 210px;min-width:0}
+#title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#artist{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controls{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap;justify-content:center}
+#controls .sq{width:36px;height:36px;border-radius:9px}
+#controls .sq.main{width:44px;height:44px}
+#controls .sq svg{width:18px;height:18px}
+#controls .sq.main svg{width:20px;height:20px}
+#controls span{white-space:nowrap;font-size:12px}
+#controls input[type=range]{flex:1 1 120px;min-width:70px}
+#controls input[type=range]#vol{flex:0 0 80px;min-width:60px}
+/* 좁은 창: 목록이 위, 본문이 아래, 재생 바는 두 줄로 */
+@media (max-width:760px){
+  #top{grid-template-columns:1fr;grid-template-rows:minmax(120px,38%) 1fr}
+  #side{border-right:0;border-bottom:1px solid #23242e}
+  #bottom{padding:8px 10px}
+  #nowCol{flex-wrap:wrap;row-gap:8px}
+  #nowCol > div:not(#controls){flex:1 1 calc(100% - 70px)}
+  #controls{flex:1 1 100%;flex-wrap:wrap;row-gap:8px}
+  #controls input[type=range]{flex:1 1 140px}
+}
+@media (max-height:520px){
+  #cover{display:none}
+}
+
+/* ===== v24: 재생 바 가로 배치, 칸 크기 조절 ===== */
+:root{--leftW:340px;--infoH:190px}
+#top{grid-template-columns:var(--leftW) 6px 1fr}
+#nowCol{flex-direction:row;align-items:center}
+#vsplit{cursor:ew-resize;background:#1a1b24;border-left:1px solid #23242e;border-right:1px solid #23242e}
+#vsplit:hover{background:#2a2d40}
+#hsplit{height:6px;cursor:ns-resize;background:#1a1b24;border-top:1px solid #23242e;border-bottom:1px solid #23242e;flex:0 0 6px}
+#hsplit:hover{background:#2a2d40}
+#info{height:var(--infoH);max-height:none}
+#treeTools{font-size:12.5px}
+@media (max-width:760px){
+  #top{grid-template-columns:1fr}
+  #vsplit,#hsplit{display:none}
+  #nowCol{flex-direction:row;flex-wrap:wrap}
+}
+
+/* ===== v25: 곡 아래 아티스트·앨범 표시 ===== */
+.row{padding-top:6px;padding-bottom:6px}
+.row .tt small{display:block;margin:2px 0 0;color:#8a8da0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.cur .tt small{color:#9fb3e8}
 </style>
 </head>
 <body>
@@ -128,6 +200,31 @@ textarea:focus{border-color:var(--accent)}
 </div>
 <div id="wrap">
   <section id="top">
+    <div id="side">
+      <input id="q" type="search" placeholder="검색 (제목, 아티스트, 앨범)">
+      <div id="treeTools"></div>
+      <div id="tree"></div>
+    </div>
+        <div id="vsplit" title="끌어서 목록 너비 조절"></div>
+    <div id="main">
+      <div id="lyrics">
+      <div id="lyricsTop"><span id="trState" style="color:#7aa2f7;font-size:13px;margin-right:10px"></span><button id="pronTog" data-on="0">발음 켜기</button> <button id="tog" data-on="1">번역 끄기</button></div>
+      <div id="synced"></div>
+      <div id="plain"></div>
+      <div id="plainTr"></div>
+      <div id="manual">
+        <div>가사를 찾지 못했습니다. 직접 붙여넣을 수 있어요.</div>
+        <textarea id="manualText"></textarea>
+        <button id="applyManual">가사 적용</button>
+      </div>
+    </div>
+  
+      <div id="hsplit" title="끌어서 곡 정보 높이 조절"></div>
+      <div id="info"></div>
+  
+    </div>
+  </section>
+  <section id="bottom">
     <div id="nowCol">
       <img id="cover" alt="">
       <div>
@@ -147,25 +244,7 @@ textarea:focus{border-color:var(--accent)}
         <input type="range" id="vol" min="0" max="1" step="0.01" value="1">
       </div>
     </div>
-    <div id="lyrics">
-      <div id="lyricsTop"><span id="trState" style="color:#7aa2f7;font-size:13px;margin-right:10px"></span><button id="pronTog" data-on="0">발음 켜기</button> <button id="tog" data-on="1">번역 끄기</button></div>
-      <div id="synced"></div>
-      <div id="plain"></div>
-      <div id="plainTr"></div>
-      <div id="manual">
-        <div>가사를 찾지 못했습니다. 직접 붙여넣을 수 있어요.</div>
-        <textarea id="manualText"></textarea>
-        <button id="applyManual">가사 적용</button>
-      </div>
-    </div>
-  </section>
-  <div id="split" title="드래그해서 아래 목록 높이 조절"></div>
-  <section id="bottom">
-    <div id="side">
-      <input id="q" type="search" placeholder="검색 (제목, 아티스트, 앨범)">
-      <div id="tree"></div>
-    </div>
-    <div id="info"></div>
+    
   </section>
 </div>
 <audio id="audio"></audio>
@@ -184,6 +263,33 @@ let qShown = PAGE;
 let idx = -1;
 let synced = [];
 let lastK = -2;
+const hidden = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem('hiddenPaths') || '[]')); }
+  catch (e) { return new Set(); }
+})();
+let showHidden = false;
+function saveHidden() {
+  try { localStorage.setItem('hiddenPaths', JSON.stringify([...hidden])); } catch (e) {}
+}
+function isHiddenTrack(t) {
+  if (hidden.has(t.relPath)) return true;
+  let n = t.folder;
+  while (n) {
+    if (n !== root && hidden.has(n.path)) return true;
+    n = n.parent;
+  }
+  return false;
+}
+function countVisible(node) {
+  let n = node.tracks.filter(i => !isHiddenTrack(all[i])).length;
+  for (const c of node.children.values()) if (!hidden.has(c.path)) n += countVisible(c);
+  return n;
+}
+function visibleList() {
+  const v = [];
+  for (let i = 0; i < all.length; i++) if (!isHiddenTrack(all[i])) v.push(i);
+  return v;
+}
 
 function makeNode(name, path) {
   return {name, path, children: new Map(), tracks: [], parent: null, show: FILES_PER_FOLDER};
@@ -306,8 +412,8 @@ function esTokens(w) {
     if (c === 'r' && n === 'r') { toks.push({k: 'C', on: 5, cd: 8}); i += 2; continue; }
     if (c === 'q' && n === 'u') { toks.push({k: 'C', on: 15, cd: 1}); i += 2; continue; }
     if (c === 'g' && n === 'u' && 'ei'.includes(w[i + 2] || '#')) { toks.push({k: 'C', on: 0, cd: 1}); i += 2; continue; }
-    if (c === 'c') { toks.push({k: 'C', on: 'ei'.includes(n) ? 9 : 15, cd: 1}); i++; continue; }
-    if (c === 'g') { toks.push({k: 'C', on: 'ei'.includes(n) ? 18 : 0, cd: 1}); i++; continue; }
+    if (c === 'c') { toks.push({k: 'C', on: n && 'ei'.includes(n) ? 9 : 15, cd: 1}); i++; continue; }
+    if (c === 'g') { toks.push({k: 'C', on: n && 'ei'.includes(n) ? 18 : 0, cd: 1}); i++; continue; }
     if (c === 'j') { toks.push({k: 'C', on: 18, cd: 0}); i++; continue; }
     if (c === '#') { toks.push({k: 'C', on: 2, cd: 4, y: true}); i++; continue; }   // ñ
     if (c === 'y') {
@@ -348,10 +454,182 @@ function esWordToHangul(word) {
 }
 
 // 라틴 문자 가사 줄을 한글 발음으로 바꿈 (한글 줄이면 빈 문자열)
+
+// ---------- 영어 발음 표기 (철자 규칙 기반, 대략적인 한국식 읽기) ----------
+const EN_C = {b: [7, 17], d: [3, 7], f: [17, 17], h: [18, 0], j: [12, 22], k: [15, 1], l: [5, 8],
+  m: [6, 16], n: [2, 4], p: [17, 17], q: [15, 1], r: [5, 8], s: [9, 19], t: [16, 19],
+  v: [7, 17], x: [9, 19], z: [12, 19]};
+
+function enTokens(w) {
+  let x = w;
+  if (x.length > 2 && /[^aeiou]e$/.test(x)) x = x.slice(0, -1);   // 어말 묵음 e
+  const toks = [];
+  const V = v => toks.push({k: 'V', v});
+  const C = (on, cd, y) => toks.push({k: 'C', on, cd, y: !!y});
+  const K = cd => toks.push({k: 'K', cd});
+  let i = 0;
+  while (i < x.length) {
+    const c = x[i], n = x[i + 1] || '', two = c + n;
+    if (two === 'th' || two === 'sh') { C(9, 19); i += 2; continue; }
+    if (two === 'ch') { C(14, 1); i += 2; continue; }
+    if (two === 'ph') { C(17, 17); i += 2; continue; }
+    if (two === 'wh') { C(18, 0); i += 2; continue; }
+    if (two === 'ck') { C(15, 1); i += 2; continue; }
+    if (two === 'ng') { K(21); i += 2; continue; }
+    if (two === 'll') { C(5, 8); i += 2; continue; }
+    if (two === 'ee' || two === 'ea' || two === 'ie') { V(20); i += 2; continue; }
+    if (two === 'oo') { V(13); i += 2; continue; }
+    if (two === 'ou' || two === 'ow' || two === 'oa') { V(8); i += 2; continue; }
+    if (two === 'ai' || two === 'ay') { V(5); i += 2; continue; }
+    if (two === 'au' || two === 'aw') { V(0); i += 2; continue; }
+    if (c === n && EN_C[c]) { i++; continue; }
+    if ('aeiou'.includes(c)) { V({a: 1, e: 5, i: 20, o: 8, u: 4}[c]); i++; continue; }
+    if (c === 'y') {
+      if (n && 'aeiou'.includes(n)) C(11, 0, true); else V(20);
+      i++; continue;
+    }
+    if (c === 'w') { V(13); i++; continue; }
+    if (c === 'c') { C(n && 'eiy'.includes(n) ? 9 : 15, 1); i++; continue; }
+    if (c === 'g') { C(n && 'eiy'.includes(n) ? 12 : 0, 1); i++; continue; }
+    if (EN_C[c]) { C(EN_C[c][0], EN_C[c][1]); i++; continue; }
+    i++;
+  }
+  return toks;
+}
+
+
+// ---------- 영어 발음 사전 (CMU Dictionary, 영어 발음을 켰을 때만 한 번 불러옴) ----------
+// 주소는 한 곳에만 적어 두었습니다. 불러오지 못하면 규칙 방식으로 대신 표시합니다.
+const CMU_URL = 'https://cdn.jsdelivr.net/gh/cmusphinx/cmudict@master/cmudict.dict';
+let cmu = null;
+let cmuLoading = false;
+let cmuFailed = false;
+
+function parseCmu(text) {
+  const map = new Map();
+  for (const line of text.split('\n')) {
+    if (!line || line.startsWith(';;;')) continue;
+    const sp = line.indexOf('  ');
+    if (sp < 0) continue;
+    const word = line.slice(0, sp).toLowerCase().replace(/\(\d+\)$/, '');
+    if (!map.has(word)) map.set(word, line.slice(sp + 2).trim().split(' '));
+  }
+  return map;
+}
+
+function ensureCmu() {
+  if (cmu || cmuLoading || cmuFailed) return;
+  cmuLoading = true;
+  setTr('영어 발음 사전을 불러오는 중...');
+  fetch(CMU_URL)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => {
+      cmu = parseCmu(t);
+      cmuLoading = false;
+      setTr('영어 발음 사전 준비 완료');
+      if (idx >= 0) renderLyrics(all[idx]);
+    })
+    .catch(e => {
+      cmuFailed = true;
+      cmuLoading = false;
+      setTr('영어 발음 사전을 불러오지 못해 규칙 방식으로 표시합니다 (' + e.message + ')');
+      if (idx >= 0) renderLyrics(all[idx]);
+    });
+}
+
+// 발음 기호(ARPAbet) -> 한글 글자 표
+const ARPA_V = {AA: [0], AE: [1], AH: [4], AO: [8], AW: [0, 13], AY: [0, 20], EH: [5], ER: [4],
+  EY: [5, 20], IH: [20], IY: [20], OW: [8, 13], OY: [8, 20], UH: [13], UW: [13]};
+// [초성, 받침]
+const ARPA_C = {B: [7, 17], CH: [14, 23], D: [3, 7], DH: [3, 7], F: [17, 17], G: [0, 1], HH: [18, 0],
+  JH: [12, 22], K: [15, 1], L: [5, 8], M: [6, 16], N: [2, 4], NG: [11, 21], P: [17, 17], R: [5, 8],
+  S: [9, 19], SH: [9, 19], T: [16, 19], TH: [9, 19], V: [7, 17], Y: [11, 0], Z: [12, 19], ZH: [12, 19]};
+
+function phonemesToHangul(phs) {
+  const out = [];
+  const pushSyl = (on, v, cd) => out.push({on, v, cd: cd || 0});
+  const last = () => out[out.length - 1];
+  // 자음 하나를 앞 글자의 받침으로 붙이거나, 붙일 곳이 없으면 따로 읽음
+  const codaFrom = k => {
+    const cd = ARPA_C[k][1];
+    const keepSeparate = ['S', 'Z', 'SH'].includes(k);
+    if (!keepSeparate && out.length && !last().cd && cd) last().cd = cd;
+    else pushSyl(ARPA_C[k][0], 18, 0);
+  };
+  let buf = [];
+  for (const raw of phs) {
+    const p = raw.replace(/\d/g, '');
+    if (p === 'W') { buf = []; pushSyl(11, 13, 0); continue; }
+    if (ARPA_V[p]) {
+      const vs = ARPA_V[p];
+      let onset = 11;
+      if (buf.length) {
+        onset = ARPA_C[buf[buf.length - 1]][0];
+        buf.slice(0, -1).forEach(codaFrom);
+      }
+      buf = [];
+      pushSyl(onset, vs[0], 0);
+      vs.slice(1).forEach(v2 => pushSyl(11, v2, 0));
+    } else if (ARPA_C[p]) {
+      buf.push(p);
+    }
+  }
+  if (buf.length) {
+    buf.slice(0, -1).forEach(codaFrom);
+    const k = buf[buf.length - 1];
+    if (out.length && !last().cd && ARPA_C[k][1]) last().cd = ARPA_C[k][1];
+    else pushSyl(ARPA_C[k][0], 18, 0);
+  }
+  return out.map(x => String.fromCharCode(0xAC00 + ((x.on * 21) + x.v) * 28 + (x.cd || 0))).join('');
+}
+
+// 사전이 있으면 사전 발음, 없으면 규칙 방식
+function enWordToHangul(word) {
+  const w = word.toLowerCase();
+  if (cmu && cmu.has(w)) return phonemesToHangul(cmu.get(w));
+  return enRuleWord(word);
+}
+
+function enRuleWord(word) {
+  const w = word.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const toks = enTokens(w);
+  const syl = [];
+  const last = () => syl[syl.length - 1];
+  for (let p = 0; p < toks.length; p++) {
+    const t = toks[p], nx = toks[p + 1];
+    if (t.k === 'K') { if (syl.length && !last().cd) last().cd = t.cd; continue; }
+    if (t.k === 'V') { syl.push({on: 11, v: t.v, cd: 0}); continue; }
+    if (nx && nx.k === 'V') {
+      const v = t.y ? (ES_Y[nx.v] ?? nx.v) : nx.v;
+      syl.push({on: t.on, v, cd: 0});
+      p++;
+      continue;
+    }
+    if (syl.length && !last().cd && t.cd) { last().cd = t.cd; continue; }   // 영어는 어말 자음이 받침
+    syl.push({on: t.on, v: 18, cd: 0});
+  }
+  return syl.map(x => String.fromCharCode(0xAC00 + ((x.on * 21) + x.v) * 28 + (x.cd || 0))).join('');
+}
+
+const EN_WORDS = new Set(['the','and','you','i','to','of','my','me','is','it','in','love','that','we','your','not','be','on','with','for','all','baby','oh','yeah','what','she','he','they','home','night','time','are','this','was','but','so','just','know','never','heart','dream']);
+const ES_WORDS = new Set(['de','la','el','que','y','en','no','te','lo','los','las','por','con','una','un','es','mi','tu','yo','para','sin','vida','amor','llorona','como','pero','todo','cuando','si','sus','del','al','ya','ni','nada','mas','corazon','ella','ojos','tengo','quiero']);
+function detectLang(text) {
+  const words = text.toLowerCase().match(/[a-zñáéíóúü]+/g) || [];
+  let en = 0, es = 0;
+  for (const w of words) {
+    if (EN_WORDS.has(w)) en++;
+    if (ES_WORDS.has(w) || /[ñáéíóúü]/.test(w)) es++;
+  }
+  return en > es ? 'en' : 'es';
+}
+
 function romanToKo(text) {
-  if (!/[A-Za-zÀ-ɏ]/.test(text) || /[가-힣]/.test(text)) return '';
+  if (!/[A-Za-z\u00C0-\u024F]/.test(text) || /[가-힣]/.test(text)) return '';
+  // 스페인어만 발음 표기. 영어 등 다른 언어 줄은 발음을 붙이지 않음
+  if (detectLang(text) !== 'es') return '';
   return text.replace(/\p{L}+/gu, w => esWordToHangul(w));
 }
+
 
 // 악센트 제거 (Años -> Anos)
 const stripAccent = x => x.normalize('NFD').replace(/\p{Diacritic}/gu, '');
@@ -572,52 +850,91 @@ document.body.addEventListener('drop', e => {
 });
 
 // ---------- 트리 / 검색 목록 (폴더와 파일을 한 화면에) ----------
-function countOf(node) {
-  let n = node.tracks.length;
-  for (const c of node.children.values()) n += countOf(c);
-  return n;
+// 폴더 경로의 마지막 3단계 (예: 록 / 밴드 / 앨범)
+function folderPath(t) {
+  return (t.relPath || '').split('/').slice(0, -1).slice(-3).join(' / ');
+}
+
+// 곡 아래 줄: 태그의 "아티스트 · 앨범" → 없으면 폴더 경로
+function subLine(t) {
+  if (t.artist && t.tagAlbum) return t.artist + ' · ' + t.tagAlbum;
+  const p = folderPath(t);
+  if (p) return p;
+  return t.artist || '아티스트·앨범 정보 없음';
+}
+
+// 제목이 같은 곡이 여럿이면 구분용으로 파일명(확장자 포함)을 덧붙임
+let dupSet = new Set();
+function countDupTitles() {
+  const c = new Map();
+  for (const t of all) {
+    const k = (t.title || '').toLowerCase();
+    c.set(k, (c.get(k) || 0) + 1);
+  }
+  return new Set([...c].filter(([, n]) => n > 1).map(([k]) => k));
+}
+function rowSub(t) {
+  const s = subLine(t);
+  return dupSet.has((t.title || '').toLowerCase()) ? s + ' · ' + t.relPath.split('/').pop() : s;
 }
 
 function fileRow(i, depth) {
   const t = all[i];
   return `<div class="row${i === idx ? ' cur' : ''}" style="padding-left:${24 + depth * 14}px" data-i="${i}">` +
-         `${esc(t.title)}</div>`;
+         `<span class="tt">${esc(t.title)}<small>${esc(rowSub(t))}</small></span>` +
+         `<span class="x" data-hidei="${i}" title="목록에서 숨기기">×</span></div>`;
 }
 
 function childrenHTML(node, depth) {
   let h = '';
   const kids = [...node.children.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko', {numeric: true}));
   for (const child of kids) {
+    if (hidden.has(child.path)) continue;
     const open = expanded.has(child.path);
     h += `<div class="row folder" style="padding-left:${8 + depth * 14}px" data-p="${esc(child.path)}">` +
-         `${open ? '▾' : '▸'} ${esc(child.name)}<span class="n">${countOf(child)}</span></div>`;
+         `<span class="tt">${open ? '▾' : '▸'} ${esc(child.name)}<span class="n">${countVisible(child)}</span></span>` +
+         `<span class="x" data-hide="${esc(child.path)}" title="목록에서 숨기기">×</span></div>`;
     if (open) h += childrenHTML(child, depth + 1);
   }
+  const shownTracks = node.tracks.filter(i => !isHiddenTrack(all[i]));
   const lim = node.show;
-  node.tracks.slice(0, lim).forEach(i => { h += fileRow(i, depth); });
-  if (node.tracks.length > lim) {
+  shownTracks.slice(0, lim).forEach(i => { h += fileRow(i, depth); });
+  if (shownTracks.length > lim) {
     h += `<div class="row more" style="padding-left:${24 + depth * 14}px" data-more="${esc(node.path)}">` +
-         `더 보기 (${node.tracks.length - lim}곡 남음)</div>`;
+         `더 보기 (${shownTracks.length - lim}곡 남음)</div>`;
   }
   return h;
 }
 
 function renderTree() {
-  const q = $('q').value.trim().toLowerCase();
+  dupSet = countDupTitles();
+  $('treeTools').innerHTML = `<span>목록에서 뺀 곡·폴더 ${hidden.size}개</span>` +
+    `<button class="sm" id="toggleHidden">${showHidden ? '목록으로 돌아가기' : '빠진 항목 복원'}</button>`;
+  if (showHidden) {
+    const arr = [...hidden];
+    $('tree').innerHTML = arr.length
+      ? arr.map(p => `<div class="row"><span class="tt">${esc(p)}</span>` +
+          `<span class="x restore" data-restore="${esc(p)}" title="다시 보이기">↺ 복원</span></div>`).join('')
+      : '<div id="empty">목록에서 뺀 곡이나 폴더가 없습니다.</div>';
+    return;
+  }
   if (!all.length) {
     $('tree').innerHTML = '<div id="empty">위에서 MP3 파일이나 음악 폴더를 불러오세요.</div>';
     return;
   }
+  const q = $('q').value.trim().toLowerCase();
   if (q) {
     const hits = [];
     for (let i = 0; i < all.length; i++) {
       const t = all[i];
+      if (isHiddenTrack(t)) continue;
       if ((t.title + ' ' + t.artist + ' ' + t.album).toLowerCase().includes(q)) hits.push(i);
     }
     qResults = hits;
     let h = hits.slice(0, qShown).map(i => {
       const t = all[i];
-      return `<div class="row${i === idx ? ' cur' : ''}" data-i="${i}">${esc(t.title)}<small>${esc(t.artist)}</small></div>`;
+      return `<div class="row${i === idx ? ' cur' : ''}" data-i="${i}"><span class="tt">${esc(t.title)}<small>${esc(rowSub(t))}</small></span>` +
+             `<span class="x" data-hidei="${i}" title="목록에서 숨기기">×</span></div>`;
     }).join('');
     if (hits.length > qShown) {
       h += `<div class="row more" data-qmore="1">더 보기 (${hits.length - qShown}곡 남음)</div>`;
@@ -631,6 +948,14 @@ function renderTree() {
 $('q').oninput = () => { qShown = PAGE; renderTree(); };
 
 $('tree').onclick = e => {
+  const x = e.target.closest('[data-hidei],[data-hide],[data-restore]');
+  if (x) {
+    if (x.dataset.hidei !== undefined) hidden.add(all[+x.dataset.hidei].relPath);
+    else if (x.dataset.hide !== undefined) hidden.add(x.dataset.hide);
+    else hidden.delete(x.dataset.restore);
+    saveHidden();
+    return renderTree();
+  }
   const row = e.target.closest('.row');
   if (!row) return;
   if (row.dataset.i !== undefined) return play(+row.dataset.i);
@@ -645,6 +970,10 @@ $('tree').onclick = e => {
     expanded.has(p) ? expanded.delete(p) : expanded.add(p);
     renderTree();
   }
+};
+
+$('treeTools').onclick = e => {
+  if (e.target.id === 'toggleHidden') { showHidden = !showHidden; renderTree(); }
 };
 
 // ---------- 정보 패널 ----------
@@ -698,6 +1027,7 @@ async function play(i) {
     if (tg.title) t.title = tg.title;
     if (tg.artist) t.artist = tg.artist;
     t.album = tg.album || (t.folder !== root ? t.folder.name : '');
+    t.tagAlbum = tg.album || '';
     t.year = tg.year; t.genre = tg.genre; t.trackNo = tg.trackNo;
     t.pic = tg.pic || '';
     if (all[idx] === t) updateNowPlaying(t);
@@ -802,25 +1132,25 @@ $('tog').onclick = () => {
   if (idx >= 0) renderLyrics(all[idx]);
 };
 
-// ---------- 가사/정보 높이 조절 ----------
-{
-  let dragging = false, startY = 0, startH = 0;
-  $('split').addEventListener('mousedown', e => {
-    dragging = true;
-    startY = e.clientY;
-    startH = $('bottom').offsetHeight;
-    document.body.style.userSelect = 'none';
-  });
-  document.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    const h = Math.max(120, startH - (e.clientY - startY));
-    $('bottom').style.height = h + 'px';
-  });
-  document.addEventListener('mouseup', () => {
-    dragging = false;
-    document.body.style.userSelect = '';
-  });
-}
+// ---------- 칸 크기 조절 (끌기) ----------
+let dragMode = null;
+$('vsplit').addEventListener('mousedown', () => { dragMode = 'v'; document.body.style.userSelect = 'none'; });
+$('hsplit').addEventListener('mousedown', () => { dragMode = 'h'; document.body.style.userSelect = 'none'; });
+document.addEventListener('mousemove', e => {
+  if (dragMode === 'v') {
+    const r = $('top').getBoundingClientRect();
+    const w = Math.min(Math.max(e.clientX - r.left, 220), r.width - 320);
+    document.documentElement.style.setProperty('--leftW', w + 'px');
+  } else if (dragMode === 'h') {
+    const r = $('main').getBoundingClientRect();
+    const h = Math.min(Math.max(r.bottom - e.clientY - 3, 60), r.height - 120);
+    document.documentElement.style.setProperty('--infoH', h + 'px');
+  }
+});
+document.addEventListener('mouseup', () => {
+  dragMode = null;
+  document.body.style.userSelect = '';
+});
 
 // ---------- 컨트롤 ----------
 $('play').onclick = () => { if (audio.src) audio.paused ? audio.play() : audio.pause(); };
@@ -831,28 +1161,38 @@ audio.onerror = () => { $('status').textContent = '이 파일은 재생할 수 �
 let shuffle = false;
 let repeatMode = 0; // 0: 끔, 1: 전곡 반복, 2: 한 곡 반복
 
-function randomIndex() {
-  if (all.length < 2) return 0;
+function randomIndex(vis) {
+  if (vis.length < 2) return vis[0] ?? -1;
   let r;
-  do { r = Math.floor(Math.random() * all.length); } while (r === idx);
+  do { r = vis[Math.floor(Math.random() * vis.length)]; } while (r === idx);
   return r;
 }
 
-// 다음 곡 번호. 끝이면 -1 (반복 꺼짐)
+// 다음 곡 번호 (숨긴 곡 제외). 끝이면 -1
 function nextIndex() {
-  if (shuffle) return randomIndex();
-  if (idx < all.length - 1) return idx + 1;
-  return repeatMode === 1 ? 0 : -1;
+  const vis = visibleList();
+  if (!vis.length) return -1;
+  if (shuffle) return randomIndex(vis);
+  const after = vis.find(i => i > idx);
+  if (after !== undefined) return after;
+  return repeatMode === 1 ? vis[0] : -1;
+}
+
+function prevIndex(vis) {
+  const before = [...vis].reverse().find(i => i < idx);
+  return before !== undefined ? before : vis[vis.length - 1];
 }
 
 $('next').onclick = () => {
-  if (!all.length) return;
+  const vis = visibleList();
+  if (!vis.length) return;
   const n = nextIndex();
-  play(n >= 0 ? n : 0);
+  play(n >= 0 ? n : vis[0]);
 };
 $('prev').onclick = () => {
-  if (!all.length) return;
-  play(shuffle ? randomIndex() : (idx - 1 + all.length) % all.length);
+  const vis = visibleList();
+  if (!vis.length) return;
+  play(shuffle ? randomIndex(vis) : prevIndex(vis));
 };
 audio.onended = () => {
   const n = nextIndex();
