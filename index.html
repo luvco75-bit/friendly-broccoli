@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MP3 플레이어 + 가사 v28</title>
+<title>MP3 플레이어 + 가사 v30</title>
 <script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <style>
 :root{--bg:#ffffff;--panel:#ffffff;--line:#e9ebee;--text:#1b1d1f;--sub:#6a6f75;--accent:#0a8a43;--accent2:#8a6424;--pill:#f4f6f7}
@@ -271,6 +271,37 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #0a8a4
   #tabs button.on{background:transparent;color:#0a8a43;border-bottom-color:#0a8a43}
   #status{padding:2px 0 6px}
 }
+
+/* ===== v29: 목록 저장 ===== */
+#saveBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12.5px;line-height:1.4;color:#6a6f75;border-bottom:1px solid #e9ebee}
+#saveBar button{flex:0 0 auto;padding:4px 10px;font-size:12px;border-radius:999px;background:#fff;border:1px solid #d5d9dd;color:#1b1d1f}
+#saveBar button.need{background:#0a8a43;border-color:#0a8a43;color:#fff;font-weight:700}
+@media (max-width:760px),(max-height:520px){#saveBar button{min-height:36px}}
+
+/* ===== v30: 노래 목록 여러 개 ===== */
+#lists{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;flex:0 0 auto;scrollbar-width:thin}
+#lists button{flex:0 0 auto;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;border:1px solid #d5d9dd;color:#2a2d30;padding:7px 13px}
+#lists button.on{background:#0a8a43;border-color:#0a8a43;color:#fff;font-weight:700}
+#lists button.new{border-style:dashed;color:#0a8a43;border-color:#0a8a43}
+.x.plus{color:#0a8a43;font-size:17px;line-height:1}
+.x.plus:hover{background:#eef8f2;color:#0a8a43}
+#listModal{display:flex;flex-direction:column;max-height:88dvh;width:min(520px,94vw)}
+#listModal input[type=text],#listModal input[type=search]{width:100%;height:44px;border:1px solid #d5d9dd;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#1b1d1f;flex:0 0 auto}
+#listModal input:focus{outline:none;border-color:#0a8a43}
+#pickBox{display:flex;flex-direction:column;min-height:0;flex:1;margin-top:10px}
+#pickTools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;font-size:13px;color:#565b60}
+#picks,#addLists{overflow:auto;min-height:0;border-top:1px solid #e9ebee}
+#picks{height:46dvh}
+#addLists{max-height:50dvh}
+.pick{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 4px;border-bottom:1px solid #f1f3f4;cursor:pointer;font-size:14.5px}
+.pick input{width:20px;height:20px;accent-color:#0a8a43;flex:0 0 auto;margin:0}
+.pick:focus-within{outline:none}
+.pick input:focus-visible{outline:2px solid #0a8a43;outline-offset:2px}
+.pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick small{display:block;color:#6a6f75;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.modal .btns{display:flex;gap:8px;margin-top:14px;align-items:center;flex:0 0 auto}
+#listDel{color:#c62f2f}
+@media (max-width:760px),(max-height:520px){#lists button{min-height:40px}}
 </style>
 </head>
 <body data-tab="list">
@@ -294,15 +325,36 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid #0a8a4
         <input type="file" id="dir" webkitdirectory multiple>
       </label>
     </div>
-    <div class="hint">폴더를 고르면 앨범 구조가 트리로 표시됩니다. 파일을 창에 끌어다 놓아도 됩니다. MP3와 이름이 같은 .lrc 가사 파일을 함께 고르면 그 가사를 씁니다.</div>
+    <div class="hint">폴더를 고르면 앨범 구조가 트리로 표시됩니다. 불러온 곡은 이 브라우저에 저장되어 다음에 열 때 다시 나옵니다. 파일을 창에 끌어다 놓아도 됩니다. MP3와 이름이 같은 .lrc 가사 파일을 함께 고르면 그 가사를 씁니다.</div>
     <button class="close" id="closeModal">닫기</button>
+  </div>
+</div>
+<div class="modal-bg" id="listBg">
+  <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listHead">
+    <h3 id="listHead"></h3>
+    <input id="listName" type="text" maxlength="40" placeholder="목록 이름 (예: 운동할 때)" aria-label="목록 이름">
+    <div id="pickBox">
+      <input id="pickQ" type="search" placeholder="담을 곡 검색 (제목, 아티스트, 앨범, 폴더)" aria-label="담을 곡 검색">
+      <div id="pickTools"><span id="pickCount"></span><button class="lbtn" id="pickAll"></button></div>
+      <div id="picks"></div>
+    </div>
+    <div class="btns"><button class="lbtn" id="listDel">목록 삭제</button><span style="flex:1"></span><button class="lbtn" id="listCancel">취소</button><button class="lbtn primary" id="listOk">저장</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="addBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addHead">
+    <h3 id="addHead"></h3>
+    <div id="addLists"></div>
+    <div class="btns"><button class="lbtn" id="addNew">+ 새 목록에 담기</button><span style="flex:1"></span><button class="lbtn primary" id="addClose">완료</button></div>
   </div>
 </div>
 <div id="wrap">
   <section id="top">
     <div id="side">
+      <div id="lists" role="group" aria-label="노래 목록"></div>
       <input id="q" type="search" placeholder="검색 (제목, 아티스트, 앨범)">
       <div id="treeTools"></div>
+      <div id="saveBar" hidden><span id="saveMsg" role="status"></span><button class="sm" id="saveBtn"></button></div>
       <div id="tree"></div>
     </div>
         <div id="vsplit" title="끌어서 목록 너비 조절"></div>
@@ -396,10 +448,38 @@ function countVisible(node) {
   for (const c of node.children.values()) if (!hidden.has(c.path)) n += countVisible(c);
   return n;
 }
+// 지금 재생 순서로 쓰는 곡들 (고른 노래 목록, 없으면 전체 곡)
 function visibleList() {
+  const L = listOf(playCtx);
+  if (L) return listTracks(L);
   const v = [];
   for (let i = 0; i < all.length; i++) if (!isHiddenTrack(all[i])) v.push(i);
   return v;
+}
+
+// ---------- 노래 목록 ----------
+// 목록에는 곡의 이름표(경로|크기)만 담고, MP3는 전체 곡에 한 번만 저장함
+const trackKey = (rel, size) => rel + '|' + size;
+const keyOf = t => trackKey(t.relPath, t.size);
+const keyIdx = new Map();   // 이름표 -> 곡 번호
+let lists = (() => { try { return JSON.parse(localStorage.getItem('playlists')) || []; } catch (e) { return []; } })();
+let view = 'all';           // 보고 있는 목록
+let playCtx = 'all';        // 재생 중인 목록
+const listOf = id => lists.find(L => L.id === id);
+const listTracks = L => L.keys.map(k => keyIdx.get(k)).filter(i => i !== undefined);
+function saveLists() {
+  try { localStorage.setItem('playlists', JSON.stringify(lists)); return true; }
+  catch (e) { $('status').textContent = '이 브라우저에서는 노래 목록을 저장할 수 없습니다'; return false; }
+}
+function setView(id) {
+  view = listOf(id) ? id : 'all';
+  try { localStorage.setItem('view', view); } catch (e) {}
+  $('q').value = '';
+  qShown = PAGE;
+  showHidden = false;
+  renderTree();
+  renderSave();
+  $('tree').scrollTop = 0;
 }
 
 function makeNode(name, path) {
@@ -972,13 +1052,21 @@ async function readID3v1(file) {
 }
 
 // ---------- 곡 추가 + 폴더 트리 ----------
-function addFiles(fileList) {
+// restored: 저장소에서 꺼낸 목록이면 true (바로 재생하지 않음)
+function addFiles(fileList, restored) {
   let added = 0;
   const lrcAdded = [];
-  for (const f of fileList) {
-    const rel = f.webkitRelativePath || f.name;
-    if (/\.lrc$/i.test(f.name)) { lrcFiles.set(baseKey(rel), f); lrcAdded.push(baseKey(rel)); continue; }
-    if (!/\.mp3$/i.test(f.name)) continue;
+  let dup = 0;
+  const picked = [];
+  for (const item of fileList) {
+    const f = restored ? item.file : item;
+    const rel = restored ? item.rel : (f.webkitRelativePath || f.name);
+    if (/\.lrc$/i.test(rel)) { lrcFiles.set(baseKey(rel), f); if (!restored) saveLrc(rel, f); lrcAdded.push(baseKey(rel)); continue; }
+    if (!/\.mp3$/i.test(rel)) continue;
+    const key = trackKey(rel, f.size);
+    picked.push(key);
+    if (keyIdx.has(key)) { dup++; continue; }   // 이미 불러온 곡
+    keyIdx.set(key, all.length);
     const parts = rel.split('/');
     parts.pop();
     const dirs = parts.slice(1);
@@ -994,12 +1082,25 @@ function addFiles(fileList) {
       }
       node = node.children.get(d);
     }
-    const p = parseName(f.name.normalize('NFC').replace(/\.mp3$/i, ''));
-    all.push({file: f, url: '', folder: node, relPath: rel, size: f.size,
-              title: p.title, artist: p.artist, album: '', year: '', genre: '', trackNo: '',
+    const p = parseName(rel.split('/').pop().normalize('NFC').replace(/\.mp3$/i, ''));
+    const m = (restored && item.meta) || {};
+    all.push({saved: !!restored, file: f, url: '', folder: node, relPath: rel, size: f.size,
+              title: m.title || p.title, artist: m.artist || p.artist, album: m.album || '', year: '', genre: '', trackNo: '',
               pic: '', tagsRead: false, lyrics: undefined, loading: false});
     node.tracks.push(all.length - 1);
     added++;
+  }
+  // 노래 목록을 보는 중에 불러온 곡은 그 목록에 담음
+  const L = restored ? null : listOf(view);
+  if (L && picked.length) {
+    const n = L.keys.length;
+    L.keys = [...new Set([...L.keys, ...picked])];
+    saveLists();
+    if (!added) {
+      renderTree();
+      $('status').textContent = L.keys.length > n ? `'${L.name}'에 ${L.keys.length - n}곡을 담았습니다` : '이미 목록에 있는 곡입니다';
+      return;
+    }
   }
   // 이미 불러온 곡의 .lrc를 나중에 넣은 경우
   for (const t of all) if (!t.loading && lrcAdded.includes(baseKey(t.relPath))) t.lyrics = undefined;
@@ -1008,10 +1109,133 @@ function addFiles(fileList) {
     if (idx >= 0) loadLyrics(all[idx]);
     return;
   }
-  if (!added) { $('status').textContent = 'MP3 파일이 없습니다'; return; }
+  if (!added) { $('status').textContent = dup ? '이미 불러온 곡입니다' : 'MP3 파일이 없습니다'; return; }
   $('status').textContent = `총 ${all.length}곡`;
   renderTree();
-  if (idx < 0) play(all.length - added);
+  if (restored) return;
+  if (idx < 0) { playCtx = view; play(all.length - added); }
+  autoSave();
+}
+
+// ---------- 목록 저장: MP3를 이 브라우저의 저장소(IndexedDB)에 보관 ----------
+const AUTO_LIMIT = 1024 ** 3;   // 새로 저장할 양이 1GB를 넘으면 자동으로 하지 않고 버튼으로 물어봄
+let dbp = null;
+let saving = false;
+let saveErr = '';
+const sizeText = b => b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + 'GB' : Math.max(1, Math.round(b / 1024 ** 2)) + 'MB';
+
+function openDB() {
+  return dbp || (dbp = new Promise((ok, no) => {
+    const r = indexedDB.open('mp3player', 1);
+    r.onupgradeneeded = () => ['files', 'meta', 'lrc'].forEach(n => r.result.createObjectStore(n));
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  }));
+}
+// stores에 대해 fn을 실행하고, 완전히 기록된 뒤에 끝남
+async function dbRun(stores, mode, fn) {
+  const db = await openDB();
+  return new Promise((ok, no) => {
+    const tx = db.transaction(stores, mode);
+    const req = fn(tx);
+    tx.oncomplete = () => ok(req && req.result);
+    tx.onerror = tx.onabort = () => no(tx.error || new Error('저장 중단'));
+  });
+}
+const metaOf = t => ({title: t.title, artist: t.artist, album: t.album});
+function saveMeta(t) {
+  if (t.saved) dbRun(['meta'], 'readwrite', tx => tx.objectStore('meta').put(metaOf(t), trackKey(t.relPath, t.size))).catch(() => {});
+}
+function saveLrc(rel, f) {
+  dbRun(['lrc'], 'readwrite', tx => tx.objectStore('lrc').put({rel, file: f}, rel)).catch(() => {});
+}
+
+const unsaved = () => all.filter(t => !t.saved);
+const sum = list => list.reduce((n, t) => n + t.size, 0);
+
+function renderSave() {
+  const u = unsaved(), kept = all.filter(t => t.saved);
+  $('saveBar').hidden = !all.length || (view !== 'all' && !saving && !saveErr && !u.length);
+  $('saveBtn').classList.toggle('need', !saving && u.length > 0);
+  $('saveBtn').textContent = saving ? '멈추기' : u.length ? '곡 저장' : '저장 비우기';
+  $('saveMsg').textContent = saving ? `저장 중... ${kept.length}/${all.length}곡`
+    : saveErr ? saveErr
+    : u.length ? `저장 안 된 곡 ${u.length}개 (${sizeText(sum(u))})`
+    : `${kept.length}곡 저장됨 (${sizeText(sum(kept))})`;
+}
+
+async function saveAll() {
+  if (saving) return;
+  saving = true;
+  saveErr = '';
+  renderSave();
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    for (let i = 0; i < all.length && saving; i++) {
+      const t = all[i];
+      if (t.saved) continue;
+      const key = trackKey(t.relPath, t.size);
+      await dbRun(['files', 'meta'], 'readwrite', tx => {
+        tx.objectStore('files').put({rel: t.relPath, file: t.file, seq: i}, key);
+        tx.objectStore('meta').put(metaOf(t), key);
+      });
+      t.saved = true;
+      renderSave();
+    }
+  } catch (e) {
+    saveErr = e && e.name === 'QuotaExceededError'
+      ? `저장 공간이 부족해 ${unsaved().length}곡은 저장하지 못했습니다`
+      : '이 브라우저에서는 목록을 저장할 수 없습니다';
+  }
+  saving = false;
+  renderSave();
+}
+function autoSave() {
+  if (sum(unsaved()) <= AUTO_LIMIT) saveAll(); else renderSave();
+}
+
+$('saveBtn').onclick = async () => {
+  if (saving) { saving = false; return; }
+  if (unsaved().length) return saveAll();
+  if (!confirm(`저장된 ${all.length}곡을 이 브라우저에서 지울까요?\n원본 MP3 파일은 지워지지 않습니다. 노래 목록의 이름과 순서는 남고, 같은 폴더를 다시 불러오면 목록이 채워집니다.`)) return;
+  try {
+    await dbRun(['files', 'meta', 'lrc'], 'readwrite', tx => { ['files', 'meta', 'lrc'].forEach(n => tx.objectStore(n).clear()); });
+    all.forEach(t => { t.saved = false; });
+  } catch (e) { saveErr = '저장된 목록을 지우지 못했습니다'; }
+  renderSave();
+};
+
+// 마지막으로 듣던 곡과 위치
+function saveLast() {
+  const t = all[idx];
+  if (!t || !isFinite(audio.duration)) return;
+  try { localStorage.setItem('last', JSON.stringify({key: keyOf(t), at: audio.currentTime, ctx: playCtx})); } catch (e) {}
+}
+setInterval(() => { if (!audio.paused) saveLast(); }, 5000);
+audio.addEventListener('pause', saveLast);
+window.addEventListener('pagehide', saveLast);
+
+// 파일을 열면 지난 목록을 다시 불러옴
+async function restoreAll() {
+  try {
+    const [files, metaKeys, metas, lrcs] = await Promise.all([
+      dbRun(['files'], 'readonly', tx => tx.objectStore('files').getAll()),
+      dbRun(['meta'], 'readonly', tx => tx.objectStore('meta').getAllKeys()),
+      dbRun(['meta'], 'readonly', tx => tx.objectStore('meta').getAll()),
+      dbRun(['lrc'], 'readonly', tx => tx.objectStore('lrc').getAll())
+    ]);
+    if (!files.length) return;
+    const meta = new Map(metaKeys.map((k, i) => [k, metas[i]]));
+    files.sort((a, b) => a.seq - b.seq);
+    files.forEach(x => { x.meta = meta.get(trackKey(x.rel, x.file.size)); });
+    addFiles([...lrcs, ...files], true);
+    renderSave();
+    if (idx >= 0) return;   // 그 사이 직접 곡을 고른 경우
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem('last')); } catch (e) {}
+    const i = last ? all.findIndex(t => trackKey(t.relPath, t.size) === last.key) : -1;
+    if (i >= 0) { playCtx = last.ctx || 'all'; play(i, last.at); }
+  } catch (e) {}
 }
 
 $('files').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
@@ -1029,11 +1253,25 @@ function subLine(t) {
   return [t.artist, album].filter(Boolean).join(' · ') || '아티스트·앨범 정보 없음';
 }
 
+// 곡 오른쪽 버튼: 전체 곡에서는 담기와 숨기기, 노래 목록에서는 빼기
+function rowButtons(i) {
+  return listOf(view)
+    ? `<span class="x" role="button" data-out="${i}" title="이 목록에서 빼기">×</span></div>`
+    : `<span class="x plus" role="button" data-add="${i}" title="노래 목록에 담기">+</span>` +
+      `<span class="x" role="button" data-hidei="${i}" title="전체 곡에서 숨기기">×</span></div>`;
+}
+
+function renderLists() {
+  $('lists').innerHTML = [{id: 'all', name: '전체 곡'}, ...lists].map(L =>
+    `<button data-l="${esc(L.id)}" class="${L.id === view ? 'on' : ''}" aria-pressed="${L.id === view}">${esc(L.name)}</button>`).join('') +
+    '<button class="new" data-l="+">+ 새 목록</button>';
+}
+
 function fileRow(i, depth) {
   const t = all[i];
   return `<div class="row${i === idx ? ' cur' : ''}" style="padding-left:${24 + depth * 14}px" data-i="${i}">` +
          `<span class="tt">${esc(t.title)}<small>${esc(subLine(t))}</small></span>` +
-         `<span class="x" data-hidei="${i}" title="목록에서 숨기기">×</span></div>`;
+         rowButtons(i);
 }
 
 function childrenHTML(node, depth) {
@@ -1058,14 +1296,27 @@ function childrenHTML(node, depth) {
 }
 
 function renderTree() {
-  $('treeTools').innerHTML = `<span>목록에서 뺀 곡·폴더 ${hidden.size}개</span>` +
-    `<button class="sm" id="toggleHidden">${showHidden ? '목록으로 돌아가기' : '빠진 항목 복원'}</button>`;
+  renderLists();
+  const PL = listOf(view);
+  if (PL) {
+    const tracks = listTracks(PL), lost = PL.keys.length - tracks.length;
+    $('treeTools').innerHTML = `<span>${tracks.length}곡${lost ? ` · ${lost}곡은 파일을 다시 불러와야 합니다` : ''}</span>` +
+      '<button class="sm" id="editList">목록 편집</button>';
+    const q = $('q').value.trim().toLowerCase();
+    const hits = tracks.filter(i => (all[i].title + ' ' + all[i].artist + ' ' + all[i].album).toLowerCase().includes(q));
+    $('tree').innerHTML = hits.slice(0, qShown).map(i => fileRow(i, -0.5)).join('') +
+      (hits.length > qShown ? `<div class="row more" data-qmore="1">더 보기 (${hits.length - qShown}곡 남음)</div>` : '') ||
+      `<div id="empty">${q ? '검색 결과가 없습니다.' : "'목록 편집'에서 곡을 고르거나, 이 화면에서 '불러오기'로 MP3를 넣으면 이 목록에 담깁니다."}</div>`;
+    return;
+  }
+  $('treeTools').innerHTML = `<span>숨긴 곡·폴더 ${hidden.size}개</span>` +
+    `<button class="sm" id="toggleHidden">${showHidden ? '목록으로 돌아가기' : '숨긴 항목 보기'}</button>`;
   if (showHidden) {
     const arr = [...hidden];
     $('tree').innerHTML = arr.length
       ? arr.map(p => `<div class="row"><span class="tt">${esc(p)}</span>` +
           `<span class="x restore" data-restore="${esc(p)}" title="다시 보이기">↺ 복원</span></div>`).join('')
-      : '<div id="empty">목록에서 뺀 곡이나 폴더가 없습니다.</div>';
+      : '<div id="empty">숨긴 곡이나 폴더가 없습니다.</div>';
     return;
   }
   if (!all.length) {
@@ -1084,7 +1335,7 @@ function renderTree() {
     let h = hits.slice(0, qShown).map(i => {
       const t = all[i];
       return `<div class="row${i === idx ? ' cur' : ''}" data-i="${i}"><span class="tt">${esc(t.title)}<small>${esc(subLine(t))}</small></span>` +
-             `<span class="x" data-hidei="${i}" title="목록에서 숨기기">×</span></div>`;
+             rowButtons(i);
     }).join('');
     if (hits.length > qShown) {
       h += `<div class="row more" data-qmore="1">더 보기 (${hits.length - qShown}곡 남음)</div>`;
@@ -1098,6 +1349,14 @@ function renderTree() {
 $('q').oninput = () => { qShown = PAGE; renderTree(); };
 
 $('tree').onclick = e => {
+  const b = e.target.closest('[data-out],[data-add]');
+  if (b) {
+    if (b.dataset.add !== undefined) return openAdd(+b.dataset.add);
+    const L = listOf(view), k = keyOf(all[+b.dataset.out]);
+    L.keys = L.keys.filter(x => x !== k);
+    saveLists();
+    return renderTree();
+  }
   const x = e.target.closest('[data-hidei],[data-hide],[data-restore]');
   if (x) {
     if (x.dataset.hidei !== undefined) hidden.add(all[+x.dataset.hidei].relPath);
@@ -1108,7 +1367,7 @@ $('tree').onclick = e => {
   }
   const row = e.target.closest('.row');
   if (!row) return;
-  if (row.dataset.i !== undefined) { setTab('lyrics'); return play(+row.dataset.i); }
+  if (row.dataset.i !== undefined) { setTab('lyrics'); playCtx = view; return play(+row.dataset.i); }
   if (row.dataset.qmore !== undefined) { qShown += PAGE; return renderTree(); }
   if (row.dataset.more !== undefined) {
     const n = nodes.get(row.dataset.more) || root;
@@ -1123,8 +1382,119 @@ $('tree').onclick = e => {
 };
 
 $('treeTools').onclick = e => {
+  if (e.target.id === 'editList') return openList(view);
   if (e.target.id === 'toggleHidden') { showHidden = !showHidden; renderTree(); }
 };
+
+$('lists').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.l === '+') openList(null); else setView(b.dataset.l);
+};
+
+// ---------- 목록 만들기 / 편집 창 ----------
+let edit = null;   // {id, keys:Set, shown}
+function openList(id, firstKeys) {
+  const L = listOf(id);
+  edit = {id: L ? L.id : null, keys: new Set(L ? L.keys : firstKeys || []), shown: PAGE};
+  $('listHead').textContent = L ? '목록 편집' : '새 노래 목록';
+  $('listName').value = L ? L.name : '';
+  $('pickQ').value = '';
+  $('listDel').hidden = !L;
+  $('pickBox').hidden = !all.length;
+  renderPicks();
+  $('picks').scrollTop = 0;
+  $('listBg').classList.add('open');
+  if (!L) $('listName').focus();
+}
+function pickHits() {
+  const q = $('pickQ').value.trim().toLowerCase(), out = [];
+  all.forEach((t, i) => {
+    if (isHiddenTrack(t) && !edit.keys.has(keyOf(t))) return;
+    if ((t.title + ' ' + t.artist + ' ' + t.album + ' ' + t.relPath).toLowerCase().includes(q)) out.push(i);
+  });
+  return out;
+}
+function renderPicks() {
+  const hits = pickHits();
+  $('picks').innerHTML = hits.slice(0, edit.shown).map(i =>
+    `<label class="pick"><input type="checkbox" data-k="${i}"${edit.keys.has(keyOf(all[i])) ? ' checked' : ''}>` +
+    `<span>${esc(all[i].title)}<small>${esc(subLine(all[i]))}</small></span></label>`).join('') +
+    (hits.length > edit.shown ? `<button class="lbtn" id="pickMore" style="margin:10px 0">더 보기 (${hits.length - edit.shown}곡 남음)</button>` : '') ||
+    '<div id="empty">검색 결과가 없습니다.</div>';
+  pickState(hits);
+}
+function pickState(hits) {
+  $('pickCount').textContent = `${edit.keys.size}곡 선택`;
+  const full = hits.length > 0 && hits.every(i => edit.keys.has(keyOf(all[i])));
+  $('pickAll').textContent = full ? '전체 해제' : '전체 선택';
+  $('pickAll').dataset.full = full ? '1' : '';
+}
+$('pickQ').oninput = () => { edit.shown = PAGE; renderPicks(); };
+$('picks').onchange = e => {
+  const k = keyOf(all[+e.target.dataset.k]);
+  if (e.target.checked) edit.keys.add(k); else edit.keys.delete(k);
+  pickState(pickHits());
+};
+$('picks').onclick = e => { if (e.target.id === 'pickMore') { edit.shown += PAGE; renderPicks(); } };
+$('pickAll').onclick = () => {
+  const off = $('pickAll').dataset.full;
+  pickHits().forEach(i => off ? edit.keys.delete(keyOf(all[i])) : edit.keys.add(keyOf(all[i])));
+  renderPicks();
+};
+const closeList = () => { $('listBg').classList.remove('open'); edit = null; };
+$('listCancel').onclick = closeList;
+$('listOk').onclick = () => {
+  let name = $('listName').value.trim();
+  let L = listOf(edit.id);
+  if (!name) {
+    let n = lists.length + 1;
+    while (lists.some(x => x.name === '내 목록 ' + n)) n++;
+    name = L ? L.name : '내 목록 ' + n;
+  }
+  if (!L) lists.push(L = {id: 'l' + Date.now().toString(36)});
+  L.name = name;
+  L.keys = [...edit.keys];
+  const ok = saveLists();
+  closeList();
+  setView(L.id);
+  if (ok) $('status').textContent = `'${name}' 목록을 저장했습니다`;
+};
+$('listDel').onclick = () => {
+  const L = listOf(edit.id);
+  if (!confirm(`'${L.name}' 목록을 삭제할까요?\n곡은 '전체 곡'에 그대로 남습니다.`)) return;
+  lists = lists.filter(x => x !== L);
+  if (playCtx === L.id) playCtx = 'all';
+  saveLists();
+  closeList();
+  setView('all');
+};
+$('listName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('listOk').click(); };
+
+// ---------- 한 곡을 여러 목록에 담기 ----------
+let addKey = null;
+function openAdd(i) {
+  addKey = keyOf(all[i]);
+  if (!lists.length) return openList(null, [addKey]);
+  $('addHead').textContent = `'${all[i].title}' 담을 목록`;
+  $('addLists').innerHTML = lists.map(L => `<label class="pick"><input type="checkbox" data-id="${esc(L.id)}"${L.keys.includes(addKey) ? ' checked' : ''}>` +
+    `<span>${esc(L.name)}<small>${L.keys.length}곡</small></span></label>`).join('');
+  $('addBg').classList.add('open');
+}
+const closeAdd = () => $('addBg').classList.remove('open');
+$('addLists').onchange = e => {
+  const L = listOf(e.target.dataset.id);
+  L.keys = L.keys.filter(k => k !== addKey);
+  if (e.target.checked) L.keys.push(addKey);
+  saveLists();
+};
+$('addNew').onclick = () => { closeAdd(); openList(null, [addKey]); };
+$('addClose').onclick = closeAdd;
+$('addBg').onclick = e => { if (e.target.id === 'addBg') closeAdd(); };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closeAdd(); closeList(); $('modalBg').classList.remove('open');
+});
 
 // ---------- 정보 패널 ----------
 function fillInfo(t) {
@@ -1151,7 +1521,8 @@ function updateNowPlaying(t) {
 }
 
 // ---------- 재생 ----------
-async function play(i) {
+// resumeAt을 주면 그 위치에 맞춰 두기만 하고 재생은 하지 않음
+async function play(i, resumeAt) {
   if (tap) endTap(false);
   editing = false;
   synced = [];
@@ -1161,7 +1532,11 @@ async function play(i) {
   const t = all[i];
   if (!t.url) t.url = URL.createObjectURL(t.file);
   audio.src = t.url;
-  audio.play().catch(() => {
+  if (resumeAt !== undefined) {
+    audio.addEventListener('loadedmetadata', () => {
+      if (all[idx] === t && resumeAt < audio.duration - 5) audio.currentTime = resumeAt;
+    }, {once: true});
+  } else audio.play().catch(() => {
     $('status').textContent = '자동 재생이 막혔어요. ▶ 버튼을 한 번 눌러 주세요.';
   });
   // 재생 중인 곡이 보이도록 상위 폴더를 펼침
@@ -1185,6 +1560,7 @@ async function play(i) {
     t.year = tg.year; t.genre = tg.genre; t.trackNo = tg.trackNo;
     t.pic = tg.pic || '';
     t.embedded = tg.lyrics || '';
+    saveMeta(t);
     if (all[idx] === t) updateNowPlaying(t);
     renderTree();
   }
@@ -1480,7 +1856,7 @@ document.addEventListener('pointerup', () => {
 $('play').onclick = () => { if (audio.src) audio.paused ? audio.play() : audio.pause(); };
 audio.onplay = () => $('play').innerHTML = '<svg viewBox="0 0 24 24" class="f"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 audio.onpause = () => $('play').innerHTML = '<svg viewBox="0 0 24 24" class="f"><path d="M8 5v14l11-7z"/></svg>';
-audio.onloadedmetadata = () => { if (idx >= 0) fillInfo(all[idx]); };
+audio.onloadedmetadata = () => { if (idx >= 0) fillInfo(all[idx]); if (!audio.paused) saveLast(); };
 audio.onerror = () => { $('status').textContent = '이 파일은 재생할 수 없습니다 (형식 또는 손상 확인)'; };
 let shuffle = false;
 let repeatMode = 0; // 0: 끔, 1: 전곡 반복, 2: 한 곡 반복
@@ -1497,13 +1873,15 @@ function nextIndex() {
   const vis = visibleList();
   if (!vis.length) return -1;
   if (shuffle) return randomIndex(vis);
-  const after = vis.find(i => i > idx);
+  const pos = vis.indexOf(idx);
+  const after = pos >= 0 ? vis[pos + 1] : listOf(playCtx) ? vis[0] : vis.find(i => i > idx);
   if (after !== undefined) return after;
   return repeatMode === 1 ? vis[0] : -1;
 }
 
 function prevIndex(vis) {
-  const before = [...vis].reverse().find(i => i < idx);
+  const pos = vis.indexOf(idx);
+  const before = pos >= 0 ? vis[pos - 1] : listOf(playCtx) ? undefined : [...vis].reverse().find(i => i < idx);
   return before !== undefined ? before : vis[vis.length - 1];
 }
 
@@ -1546,7 +1924,8 @@ audio.ontimeupdate = () => {
   $('seek').value = now;
 };
 
-renderTree();
+try { setView(localStorage.getItem('view')); } catch (e) { renderTree(); }
+restoreAll();
 </script>
 </body>
 </html>
